@@ -1,0 +1,55 @@
+#!/bin/bash
+
+
+#Colors
+RED='\e[31m'
+YELLOW='\e[33m'
+GREEN='\e[32m'
+BLUE='\e[34m'
+LIGHT_BLUE='\e[94m'
+NC='\e[0m' 
+
+function Helper {
+    echo -e "${YELLOW}Program Usage: kill-port <Port Number> ${NC}"
+}
+
+
+
+
+
+#step 1 (check if there is an argument )
+function CheckArgument {
+    if [[ -z "$1" ]]; then
+        Helper
+        exit 1
+    fi
+}
+
+CheckArgument $1 # calling the function
+
+port=$1
+
+
+# step 2 extacting process name
+process_name=$(sudo ss -tulnp  |grep -E ":${port}\s"|head -n 1|awk '{print $7}'|awk -F: '{print $2}'|awk -F, '{print $1}'|sed 's/^...//'|sed 's/.$//')
+
+
+#debug line
+echo $process_name
+
+
+
+# step 3 checking if the process exist
+if [ -z "$process_name" ]; then
+  echo -e "${RED} This machine is not listening on port ${port} ${NC}"
+  exit 1
+fi
+
+
+
+# step 4 killing the process
+
+sudo pkill ${process_name}
+
+
+
